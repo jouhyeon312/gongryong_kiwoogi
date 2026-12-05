@@ -1,0 +1,380 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공룡 키우기 🦖</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #d9f2cf;
+  color: #31533b;
+  text-align: center;
+  overflow-x: hidden;
+}
+
+header {
+  padding: 20px;
+  background: #fff9e8;
+  border-bottom: 4px solid #b5d99c;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 32px;
+  color: #438b50;
+}
+
+header p { margin-bottom: 0; }
+
+#game {
+  position: relative;
+  max-width: 850px;
+  min-height: 490px;
+  margin: 25px auto;
+  padding: 20px;
+  overflow: hidden;
+  border: 5px solid #8cbd75;
+  border-radius: 25px;
+  background: linear-gradient(#9be0f3 0%, #d7f4dc 75%, #82c66b 75%);
+  transition: background 1s;
+}
+
+#game.space {
+  background: linear-gradient(#101735, #47336d);
+  border-color: #7564a5;
+  color: white;
+}
+
+.sun {
+  position: absolute;
+  top: 35px;
+  right: 60px;
+  width: 65px;
+  height: 65px;
+  background: #ffdc70;
+  border-radius: 50%;
+  box-shadow: 0 0 35px #ffdf86;
+}
+
+.cloud {
+  position: absolute;
+  font-size: 65px;
+  animation: cloud 15s linear infinite;
+}
+
+.c1 { top: 80px; left: 5%; }
+.c2 { top: 145px; right: 5%; animation-delay: -7s; }
+
+@keyframes cloud {
+  0% { transform: translateX(-30px); }
+  50% { transform: translateX(40px); }
+  100% { transform: translateX(-30px); }
+}
+
+#title {
+  position: relative;
+  z-index: 2;
+  font-size: 27px;
+  margin-top: 15px;
+}
+
+#description {
+  position: relative;
+  z-index: 2;
+  font-size: 17px;
+}
+
+#dino {
+  position: relative;
+  z-index: 3;
+  width: 230px;
+  height: 210px;
+  margin: 30px auto 5px;
+  transition: transform .5s;
+}
+
+#dino svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+#dino.fly {
+  animation: fly 2.5s ease-in-out infinite;
+}
+
+@keyframes fly {
+  0% { transform: translateY(0) rotate(-8deg); }
+  50% { transform: translateY(-170px) rotate(12deg); }
+  100% { transform: translateY(0) rotate(-8deg); }
+}
+
+#dino.dodge {
+  animation: dodge .65s ease-in-out;
+}
+
+@keyframes dodge {
+  0% { transform: translateX(0) rotate(0); }
+  50% { transform: translateX(180px) rotate(30deg); }
+  100% { transform: translateX(0) rotate(0); }
+}
+
+#dino.dance {
+  animation: dance .35s infinite alternate;
+}
+
+@keyframes dance {
+  from { transform: rotate(-15deg) translateY(-10px); }
+  to { transform: rotate(15deg) translateY(10px); }
+}
+
+#food {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 330px;
+  font-size: 55px;
+  display: none;
+  transform: translateX(-50%);
+}
+
+#food.throw {
+  display: block;
+  animation: throwFood .8s ease-in forwards;
+}
+
+@keyframes throwFood {
+  0% { top: 330px; left: 50%; }
+  100% { top: 430px; left: 85%; }
+}
+
+#stats {
+  position: relative;
+  z-index: 4;
+  background: #ffffffd9;
+  color: #31533b;
+  padding: 12px;
+  max-width: 350px;
+  margin: 15px auto;
+  border-radius: 15px;
+}
+
+#buttons {
+  position: relative;
+  z-index: 6;
+  margin: 20px auto;
+}
+
+button {
+  background: #55a85e;
+  border: none;
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+  padding: 15px 24px;
+  margin: 5px;
+  border-radius: 14px;
+  cursor: pointer;
+  box-shadow: 0 4px #347b40;
+}
+
+button:hover { transform: translateY(-2px); }
+button:active { transform: translateY(3px); }
+
+#ending {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #ffed8a;
+  color: #282323;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  animation: appear .6s;
+}
+
+#ending h1 {
+  font-size: clamp(35px, 8vw, 75px);
+  margin: 10px;
+}
+
+#ending .bigdino {
+  font-size: 130px;
+  animation: dance .25s infinite alternate;
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: scale(.3); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+#ending p { font-size: 22px; }
+
+footer {
+  padding: 15px;
+  color: #66856b;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🦖 공룡 키우기</h1>
+  <p>나만의 귀여운 공룡을 키워보세요!</p>
+</header>
+
+<div id="game">
+  <div class="sun" id="sun"></div>
+  <div class="cloud c1">☁️</div>
+  <div class="cloud c2">☁️</div>
+
+  <h2 id="title">수상한 알을 발견했다...</h2>
+  <p id="description">알 안에서 무언가 움직이고 있다!</p>
+
+  <div id="dino">
+    <svg viewBox="0 0 240 210"
+         xmlns="http://www.w3.org/2000/svg">
+      <path d="M75 125 Q20 100 10 145 Q45 160 100 150"
+        fill="#4baf68" stroke="#267c47" stroke-width="5"/>
+      <ellipse cx="110" cy="140" rx="76" ry="57"
+        fill="#61c77b" stroke="#267c47" stroke-width="5"/>
+      <ellipse cx="120" cy="155" rx="48" ry="34"
+        fill="#c5ed9c"/>
+      <path d="M65 172 L60 195 L95 195 L100 165"
+        fill="#4baf68" stroke="#267c47" stroke-width="5"/>
+      <path d="M135 165 L140 195 L175 195 L168 160"
+        fill="#4baf68" stroke="#267c47" stroke-width="5"/>
+      <path d="M105 115 Q105 65 150 55 L185 105 L160 140"
+        fill="#61c77b" stroke="#267c47" stroke-width="5"/>
+      <ellipse cx="165" cy="65" rx="48" ry="39"
+        fill="#61c77b" stroke="#267c47" stroke-width="5"/>
+      <ellipse cx="197" cy="82" rx="25" ry="17"
+        fill="#61c77b" stroke="#267c47" stroke-width="4"/>
+      <path d="M120 95 L125 73 L140 88 L151 53 L164 72"
+        fill="#ffb65b" stroke="#267c47" stroke-width="4"/>
+      <circle cx="176" cy="52" r="8" fill="white"/>
+      <circle cx="179" cy="53" r="4" fill="#202020"/>
+      <circle cx="207" cy="76" r="3" fill="#267c47"/>
+      <path d="M181 91 Q195 101 210 88"
+        fill="none" stroke="#267c47" stroke-width="3"/>
+    </svg>
+  </div>
+
+  <div id="food">🥩</div>
+
+  <div id="stats">
+    <div>❤️ 행복도: <span id="happy">50</span>%</div>
+    <div>🍖 먹이를 준 횟수: <span id="fed">0</span>회</div>
+  </div>
+
+  <div id="buttons">
+    <button onclick="hatch()">🥚 알 부화시키기</button>
+  </div>
+</div>
+
+<footer>공룡과 함께하는 행복한 하루 ❤️</footer>
+
+<div id="ending">
+  <div class="bigdino">🦖</div>
+  <h1>힝 속았지 ㅋㅋㅋㅋ</h1>
+  <p>공룡 키우기는 무슨 ㅋㅋㅋ</p>
+  <p>네가 공룡한테 키워지고 있었음</p>
+  <button onclick="location.reload()">다시 시작하기</button>
+</div>
+
+<script>
+let stage = 0;
+let fed = 0;
+let busy = false;
+
+const dino = document.getElementById("dino");
+const game = document.getElementById("game");
+const title = document.getElementById("title");
+const desc = document.getElementById("description");
+const food = document.getElementById("food");
+const buttons = document.getElementById("buttons");
+
+function hatch() {
+  stage = 1;
+  title.innerText = "아기 공룡을 만났어요!";
+  desc.innerText = "공룡이 배고파해요. 먹이를 주세요!";
+  dino.style.transform = "scale(1.1)";
+  buttons.innerHTML =
+    '<button onclick="feed()">🍖 먹이 주기</button>';
+}
+
+function feed() {
+  if (busy || stage < 1) return;
+  busy = true;
+  fed++;
+
+  document.getElementById("fed").innerText = fed;
+  document.getElementById("happy").innerText =
+    Math.min(50 + fed * 8, 100);
+
+  food.style.display = "block";
+  food.classList.remove("throw");
+  void food.offsetWidth;
+  food.classList.add("throw");
+
+  dino.classList.remove("dodge");
+  void dino.offsetWidth;
+  dino.classList.add("dodge");
+
+  if (fed === 1) {
+    desc.innerText = "음... 이 먹이는 꽤 괜찮은데?";
+  } else if (fed === 2) {
+    title.innerText = "뭔가 이상한데...";
+    desc.innerText = "잠깐, 왜 도망가는 거야?!";
+  } else if (fed === 3) {
+    stage = 2;
+    title.innerText = "잠깐. 얘 날 수 있어?!";
+    desc.innerText = "공룡이 비행 기술을 발견했어요.";
+    dino.classList.remove("dodge");
+    dino.classList.add("fly");
+    game.style.background =
+      "linear-gradient(#7db6f2, #e6f3ff 75%, #82c66b 75%)";
+  } else if (fed === 4) {
+    title.innerText = "우주 진출 성공!";
+    desc.innerText = "공룡이 이제 우주비행사가 됐어요.";
+    game.classList.add("space");
+    document.getElementById("sun").innerText = "🌎";
+    dino.classList.remove("fly");
+    dino.style.filter = "hue-rotate(100deg)";
+  } else if (fed >= 5) {
+    title.innerText = "공룡이 더 이상 참지 못합니다.";
+    desc.innerText = "공룡이 게임을 장악하기 시작했어요!";
+    dino.classList.remove("fly");
+    dino.classList.add("dance");
+    buttons.innerHTML =
+      '<button onclick="finish()">다음으로 →</button>';
+  }
+
+  if (fed < 5) {
+    buttons.innerHTML =
+      '<button onclick="feed()">🍖 먹이 더 주기</button>';
+  }
+
+  setTimeout(() => {
+    food.style.display = "none";
+    food.classList.remove("throw");
+    dino.classList.remove("dodge");
+    busy = false;
+  }, 900);
+}
+
+function finish() {
+  document.getElementById("ending").style.display = "flex";
+}
+</script>
+
+</body>
+</html>
